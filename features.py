@@ -20,7 +20,7 @@ def _ensure_dark_background(binary_img: np.ndarray) -> np.ndarray:
 def extract_features(
     img_path: str,
     thresh_val: int = 127,
-    min_area: float = 100.0,
+    min_area: float = 40.0,
     epsilon_ratio: float = 0.02,
 ) -> list[dict]:
     """Ekstraksi fitur geometri klasik dari citra biner.
@@ -37,7 +37,7 @@ def extract_features(
     binary = _ensure_dark_background(binary)
 
     # 2. Bersihkan noise kecil menggunakan operasi morfologi opening
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
     cleaned = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
 
     # 3. Ekstraksi kontur luar saja
