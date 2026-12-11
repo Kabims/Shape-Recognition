@@ -1,0 +1,9 @@
+{
+  "test_01.png": {"lingkaran": 1, "segitiga": 1, "kotak": 1, "bintang": 1, "segilima": 1},
+  "test_02.png": {"lingkaran": 0, "segitiga": 5, "kotak": 4, "bintang": 0, "segilima": 0},
+  "test_03.png": {"lingkaran": 1, "segitiga": 1, "kotak": 2, "bintang": 1, "segilima": 1},
+  "test_04.png": {"lingkaran": 4, "segitiga": 0, "kotak": 0, "bintang": 0, "segilima": 0},
+  "test_05.png": {"lingkaran": 2, "segitiga": 2, "kotak": 2, "bintang": 1, "segilima": 1},
+  "test_06.png": {"lingkaran": 2, "segitiga": 1, "kotak": 2, "bintang": 0, "segilima": 1},
+  "test_07.png": {"lingkaran": 0, "segitiga": 1, "kotak": 2, "bintang": 0, "segilima": 1}
+}
