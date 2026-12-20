@@ -27,3 +27,17 @@ Dataset: 46 foto asli, sudah di-crop manual. 15 kalibrasi (`dataset/calibration/
 1. Catat file yang salah dari `python evaluate.py` beserta nomor kondisi di atas.
 2. Laporkan ke Bimantara (segmentasi/morfologi) dan Devo (aturan klasifikasi).
 3. Foto ulang hanya bila diputuskan bersama, dengan latar polos (kertas HVS), satu jenis kardus, dan jarak antar-objek jelas.
+
+## Hasil evaluasi awal (21 Des 2026, commit c8605d2)
+
+`classifier.py` baru memuat aturan **sendok**. Aturan piring, mangkok, gelas, dan kardus masih TODO, jadi hasil di bawah belum mewakili akurasi akhir.
+
+- `python evaluate.py`: akurasi per citra **2/31 (6,5%)**. Precision objek 61,1%, recall 25,6%.
+- Sendok: 22 TP, 14 false positive, 2 terlewat. Kardus, piring, mangkok, dan gelas: 0 TP.
+- Segmentasi saja (jumlah kontur sama dengan jumlah objek sebenarnya): **13/31** citra.
+  - Tepat: foto objek tunggal bersih (test_01 sampai 08) dan beberapa multi-objek (test_11, 15, 21, 24, 30).
+  - Terlalu banyak kontur: foto kardus di lantai keramik (test_09, 10) dan foto berbayangan atau berlatar ramai (test_12 sampai 14, 17, 19, 26, 28, 31). Penyebab dugaan: garis ubin, tekstur kayu, dan bayangan terbaca sebagai objek kecil.
+  - Terlalu sedikit kontur: test_27 (2 dari 3), gelas menyatu dengan kardus.
+- Piring bermotif daun (test_24, C_*): kontur piring pecah karena motif cokelat menyerupai warna meja (kondisi 7).
+- Objek pada foto jarak jauh (B_*, area_ratio sendok di bawah 0,03) berukuran kecil dan mudah terbuang oleh filter area.
+- Overlay pipeline sampel: `output/test_11_pipeline.png` (segmentasi 5 objek tepat) dan `output/test_24_pipeline.png` (piring bermotif pecah).
