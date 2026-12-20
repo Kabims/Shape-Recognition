@@ -1,32 +1,15 @@
-"""classifier.py (Devo) - aturan klasifikasi bentuk berbasis fitur geometri."""
 
-LABELS = ["lingkaran", "segitiga", "kotak", "bintang", "segilima"]
+LABELS = ["piring", "mangkok", "gelas", "sendok", "kardus"]
+UNKNOWN = "tidak_dikenali"
 
-# Ambang batas (mudah di-tuning saat checkpoint 2)
-STAR_SOLIDITY_MAX = 0.80
-STAR_VERTICES_MIN = 8
-PENTAGON_SOLIDITY_MIN = 0.90
-CIRCLE_VERTICES_MIN = 6
-CIRCLE_CIRCULARITY_MIN = 0.82
+# Ambang awal (hasil kalibrasi 3 foto per kelas, tuning bersama evaluate.py)
+SENDOK_ASPECT_MIN = 2.1      # kalibrasi sendok: 2.13 - 5.09
+SENDOK_SOLIDITY_MAX = 0.75   # kalibrasi sendok: 0.58 - 0.69
 
 
-def classify(f: dict):
-    """Mengembalikan salah satu isi LABELS, atau None jika tidak dikenali.
-
-    Aturan diterapkan berurutan (sesuai kontrak tim).
-    """
-    v = f["vertices"]
-    solidity = f["solidity"]
-    circ = f["circularity"]
-
-    if solidity < STAR_SOLIDITY_MAX and v >= STAR_VERTICES_MIN:
-        return "bintang"
-    if v == 3:
-        return "segitiga"
-    if v == 4:
-        return "kotak"
-    if v == 5 and solidity >= PENTAGON_SOLIDITY_MIN:
-        return "segilima"
-    if v >= CIRCLE_VERTICES_MIN and circ >= CIRCLE_CIRCULARITY_MIN:
-        return "lingkaran"
-    return None  # tidak dikenali -> dilewati oleh main.py
+def classify(f: dict) -> str:
+    """Mengembalikan salah satu isi LABELS atau 'tidak_dikenali'."""
+    if f["aspect_ratio"] >= SENDOK_ASPECT_MIN and f["solidity"] <= SENDOK_SOLIDITY_MAX:
+        return "sendok"
+    # TODO: piring, mangkok, gelas, kardus - tunggu tabel kalibrasi yang memisahkan
+    return UNKNOWN
