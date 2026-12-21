@@ -1,6 +1,6 @@
 # Kerangka Laporan Tahap 2 (maks. 6 halaman) — Real-World Object Detection
 
-Status: kerangka. Isi `[TODO]` dilengkapi setelah kode `.py` disesuaikan ke kelas `tumbler` dan hasil `calibrate.py`, `--save-pipeline`, serta `evaluate.py` final tersedia.
+Status: **sudah dilengkapi** pada `laporan.pdf` (3 halaman). Berkas ini hanya kerangka awal.
 
 ## 1. Profil Domain & Tabel Kalibrasi Fitur
 
