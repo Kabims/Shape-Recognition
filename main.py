@@ -5,13 +5,95 @@ import sys
 import cv2
 import numpy as np
 
-from features import extract_features
-from classifier import classify, LABELS, UNKNOWN
+from features import extract_features, extract_features_from_mask, get_default_config
+from classifier import classify_all, LABELS, UNKNOWN
 
 OUTPUT_DIR = "output"
 VALID_EXTS = (".jpg", ".jpeg", ".png", ".bmp")
-COLORS = {"piring": (255, 160, 0), "mangkok": (0, 200, 255), "gelas": (255, 0, 200),
+COLORS = {"piring": (255, 160, 0), "tumbler": (220, 110, 255), "gelas": (255, 0, 200),
           "sendok": (0, 220, 0), "kardus": (0, 120, 255)}
+
+
+def _pisah_jembatan_closing(feats, labels, stages, config=None):
+    """Pisahkan kembali kontur `tidak_dikenali` yang terjembatani oleh operasi closing.
+
+    Jika suatu kontur tidak dikenali namun sebelum closing (pasca-opening) terdiri atas
+    >=2 komponen terpisah, closing dijalankan ulang per komponen tanpa menjembatani
+    komponen lain. Perubahan diterapkan hanya bila menghasilkan minimal satu objek dikenali.
+    """
+    kandidat = [f for f, lbl in zip(feats, labels) if lbl == UNKNOWN and f["area_ratio"] >= 0.015]
+    if not kandidat:
+        return None
+
+    cfg = get_default_config()
+    if config:
+        for k, v in config.items():
+            if v is not None:
+                cfg[k] = v
+
+    close_k = int(round(cfg.get("close_ksize", 5)))
+    close_iter = int(cfg.get("close_iterations", 1))
+    if close_k <= 1 or close_iter <= 0:
+        return None
+    if close_k % 2 == 0:
+        close_k += 1
+
+    shape_name = str(cfg.get("morph_shape", "ellipse")).lower()
+    morph_shape = cv2.MORPH_RECT if shape_name == "rect" else cv2.MORPH_ELLIPSE
+    open_k = int(round(cfg.get("open_ksize", 3)))
+    open_iter = int(cfg.get("open_iterations", 1))
+    if open_k > 1 and open_k % 2 == 0:
+        open_k += 1
+
+    opened = stages["segmented"].copy()
+    if open_k > 1 and open_iter > 0:
+        k_open = cv2.getStructuringElement(morph_shape, (open_k, open_k))
+        opened = cv2.morphologyEx(opened, cv2.MORPH_OPEN, k_open, iterations=open_iter)
+
+    _, op_lbl = cv2.connectedComponents(opened)
+    k_close = cv2.getStructuringElement(morph_shape, (close_k, close_k))
+    k_gap = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+
+    mor = stages["morphology"]
+    h, w = mor.shape[:2]
+    min_sub_px = max(100, int(0.0015 * h * w))
+    updated = mor.copy()
+    changed = False
+
+    for f in kandidat:
+        x, y, cw, ch = f["bbox"]
+        blob_mask = np.zeros((ch, cw), dtype=np.uint8)
+        off = np.array([[[x, y]]], dtype=np.int32)
+        cv2.drawContours(blob_mask, [f["contour"] - off], -1, 255, cv2.FILLED)
+        in_blob = (blob_mask > 0) & (mor[y:y + ch, x:x + cw] > 0)
+
+        sub_ids, sub_cnts = np.unique(op_lbl[y:y + ch, x:x + cw][in_blob], return_counts=True)
+        sig_ids = [int(i) for i, c in zip(sub_ids, sub_cnts) if i > 0 and c >= min_sub_px]
+        if len(sig_ids) < 2:
+            continue
+
+        x0, y0 = max(0, x - close_k), max(0, y - close_k)
+        x1, y1 = min(w, x + cw + close_k), min(h, y + ch + close_k)
+        roi_op = op_lbl[y0:y1, x0:x1]
+
+        rebuilt = np.zeros((y1 - y0, x1 - x0), dtype=np.uint8)
+        for sid in sig_ids:
+            comp = (roi_op == sid).astype(np.uint8) * 255
+            closed = cv2.morphologyEx(comp, cv2.MORPH_CLOSE, k_close, iterations=close_iter)
+            other = ((roi_op > 0) & (roi_op != sid)).astype(np.uint8) * 255
+            closed[cv2.dilate(other, k_gap) > 0] = 0
+            rebuilt = np.maximum(rebuilt, closed)
+
+        # Terima pemisahan hanya bila benar-benar mengenali minimal satu objek
+        sub_mask = np.zeros((h, w), dtype=np.uint8)
+        sub_mask[y0:y1, x0:x1] = rebuilt
+        sub_feats = extract_features_from_mask(sub_mask, stages["original"], config=cfg)
+        if any(lbl != UNKNOWN for lbl in classify_all(sub_feats)):
+            updated[y:y + ch, x:x + cw][in_blob] = 0
+            updated[y0:y1, x0:x1] = np.maximum(updated[y0:y1, x0:x1], rebuilt)
+            changed = True
+
+    return updated if changed else None
 
 
 def _draw_overlay(orig_bgr, objects):
@@ -37,11 +119,17 @@ def analyze(img_source, config=None) -> dict:
     img_source: path atau array BGR/grayscale.
     """
     feats, stages = extract_features(img_source, return_stages=True, config=config)
+    labels = classify_all(feats)
+    unmerged_mask = _pisah_jembatan_closing(feats, labels, stages, config=config)
+    if unmerged_mask is not None:
+        stages["morphology"] = unmerged_mask
+        feats = extract_features_from_mask(unmerged_mask, stages["original"], config=config)
+        labels = classify_all(feats)
     counts = {label: 0 for label in LABELS}
     objects, unrecognized = [], 0
-    for f in feats:
+    for f, label in zip(feats, labels):
         obj = dict(f)
-        obj["label"] = classify(f)
+        obj["label"] = label
         objects.append(obj)
         if obj["label"] in counts:
             counts[obj["label"]] += 1
