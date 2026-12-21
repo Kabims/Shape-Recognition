@@ -13,7 +13,7 @@ AR_MIN = 0.0018          # area_ratio minimum agar sendok/garpu tipis tetap terb
 VERTICES_MIN = 4         # sudut poligon minimum (menolak segitiga sudut tepi frame)
 VAL_MIN_DARK = 25.0      # di bawah ini = ruang/lis dinding gelap (kecuali kardus besar)
 HUE_MIN_COOL = 70.0      # piring/tumbler/gelas/sendok berada di rentang hue sejuk
-HUE_MIN_BOX = 55.0       # kardus hitam-oranye bisa memiliki rata-rata hue sedikit lebih rendah
+HUE_MIN_BOX = 30.0       # kardus hitam-oranye (terutama tampak samping oranye) memiliki hue rendah
 
 # --- Sendok / garpu: sangat memanjang, ramping, eksentrisitas tinggi ---------
 # Kalibrasi: aspect 2.95-5.28 | solidity 0.50-0.59 | eccentricity 0.98-0.99
@@ -69,7 +69,7 @@ GELAS_ASPECT_MAX = 1.80
 # --- Kardus: besar, berbentuk kotak, tidak bulat & tidak ramping -------------
 KARDUS_AR_MIN = 0.075
 KARDUS_CIRC_MAX = 0.65
-KARDUS_ASPECT_MAX = 2.75
+KARDUS_ASPECT_MAX = 4.2
 KARDUS_SOLIDITY_MIN = 0.70
 KARDUS_EXTENT_MIN = 0.55
 KARDUS_LAB_B_MIN = 116.0 # kardus berwarna netral/hangat, bukan biru pekat seperti piring/gelas

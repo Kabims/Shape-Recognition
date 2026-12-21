@@ -87,7 +87,7 @@
       "sendok": 0,
       "kardus": 1
     },
-    "condition": "kardus, tampak 3D (sisi + atas), lantai keramik, latar pintu kayu (asal: kardus_4.jpeg)"
+    "condition": "kardus keyboard hitam-oranye, tampak 3D vertikal (sisi depan + sisi oranye kiri), meja marmer putih, terang (asal: kardus_4.jpeg)"
   },
   "testing/test_10.jpg": {
     "counts": {
@@ -97,7 +97,7 @@
       "sendok": 0,
       "kardus": 1
     },
-    "condition": "kardus, tampak depan, lantai keramik, pantulan lantai (asal: kardus_5.jpeg)"
+    "condition": "kardus keyboard hitam-oranye, tampak 3D miring horizontal (sisi samping oranye lebar menghadap kamera), meja marmer putih, terang (asal: kardus_5.jpeg)"
   },
   "testing/test_11.jpg": {
     "counts": {
