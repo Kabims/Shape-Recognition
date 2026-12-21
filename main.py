@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 
 from features import extract_features
-from classifier import classify, LABELS, UNKNOWN
+from classifier import classify_all, LABELS, UNKNOWN
 
 OUTPUT_DIR = "output"
 VALID_EXTS = (".jpg", ".jpeg", ".png", ".bmp")
@@ -39,9 +39,9 @@ def analyze(img_source, config=None) -> dict:
     feats, stages = extract_features(img_source, return_stages=True, config=config)
     counts = {label: 0 for label in LABELS}
     objects, unrecognized = [], 0
-    for f in feats:
+    for f, label in zip(feats, classify_all(feats)):
         obj = dict(f)
-        obj["label"] = classify(f)
+        obj["label"] = label
         objects.append(obj)
         if obj["label"] in counts:
             counts[obj["label"]] += 1
