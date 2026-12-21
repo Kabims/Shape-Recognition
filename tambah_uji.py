@@ -13,7 +13,7 @@ import sys
 FOLDER = os.path.dirname(os.path.abspath(__file__))
 DATASET = os.path.join(FOLDER, "dataset")
 LABELS_PATH = os.path.join(DATASET, "labels.json")
-KELAS = ["piring", "mangkok", "gelas", "sendok", "kardus"]
+KELAS = ["piring", "tumbler", "gelas", "sendok", "kardus"]
 
 
 def main() -> int:

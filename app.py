@@ -37,7 +37,7 @@ page = st.navigation(
             url_path="object-recognition",
             icon=":material/center_focus_strong:",
             help=(
-                "Tahap 2: deteksi 5 objek dunia nyata (piring, mangkok, gelas, sendok, "
+                "Tahap 2: deteksi 5 objek dunia nyata (piring, tumbler, gelas, sendok, "
                 "kardus) menggunakan segmentasi CIE Lab, morfologi, dan fitur klasik."
             ),
         ),

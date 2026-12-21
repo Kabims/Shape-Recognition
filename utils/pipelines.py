@@ -418,7 +418,7 @@ def build_shape_feature_table(objects: list[dict[str, Any]]) -> pd.DataFrame:
 def _discover_object_class_labels() -> list[str]:
     """Discover object class labels from `dataset/calibration` subfolders if available."""
     cal_dir = TAHAP2_DATASET_DIR / "calibration"
-    preferred_order = ["piring", "mangkok", "gelas", "sendok", "kardus"]
+    preferred_order = ["piring", "tumbler", "gelas", "sendok", "kardus"]
     if cal_dir.is_dir():
         found = sorted(p.name for p in cal_dir.iterdir() if p.is_dir())
         if found:

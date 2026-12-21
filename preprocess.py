@@ -177,15 +177,38 @@ def _estimate_background_lab(
     bpix = lab[ys, xs]
     weights = np.where(cmask[ys, xs], 1.5, 1.0)
 
+    img_sub = lab[::4, ::4, 0]
+    img_med_l = float(np.median(img_sub))
+    img_p75_l = float(np.percentile(img_sub, 75))
+    img_bright_frac = float(np.mean(img_sub > 65.0))
+    border_dark_frac = float(np.mean(bpix[:, 0] < 48.0))
+    border_p25_l = float(np.percentile(bpix[:, 0], 25))
+
+    # Hindari memilih ruang gelap di luar meja ketika interior citra terang/menengah
+    suppress_dark = (img_med_l > 55.0) and (img_bright_frac > 0.35)
+    if suppress_dark:
+        non_dark = bpix[:, 0] >= 55.0
+        if float(np.mean(non_dark)) < 0.45:
+            gy, gx = np.mgrid[h // 10 : 9 * h // 10 : 8, w // 10 : 9 * w // 10 : 8]
+            gy, gx = gy.ravel(), gx.ravel()
+            gpix = lab[gy, gx]
+            ys = np.concatenate([ys, gy])
+            xs = np.concatenate([xs, gx])
+            bpix = np.vstack([bpix, gpix])
+            weights = np.concatenate([weights, np.full(len(gy), 0.7)])
+            non_dark = bpix[:, 0] >= 55.0
+        if int(np.sum(non_dark)) >= 60:
+            ys = ys[non_dark]
+            xs = xs[non_dark]
+            bpix = bpix[non_dark]
+            weights = weights[non_dark]
+
     qa = np.floor(bpix[:, 1] / bin_ab).astype(np.int32)
     qb = np.floor(bpix[:, 2] / bin_ab).astype(np.int32)
     b_keys = qa * 1000 + qb
     uniq = np.unique(b_keys)
     tot_w = float(weights.sum()) or 1.0
     b_map = {int(k): float(weights[b_keys == k].sum()) / tot_w for k in uniq}
-
-    img_med_l = float(np.median(lab[::4, ::4, 0]))
-    border_dark_frac = float(np.mean(bpix[:, 0] < 40.0))
 
     best_score = -1.0
     best_ab = (0, 0)
@@ -199,7 +222,7 @@ def _estimate_background_lab(
         mask_c = (np.abs(qa - a0) <= 1) & (np.abs(qb - b0) <= 1)
         med_l = float(np.median(bpix[mask_c, 0]))
         # Hindari memilih celah gelap di sudut/pinggir bila mayoritas latar tidak gelap
-        is_dark_void = (med_l < 42.0) and (border_dark_frac < 0.65) and (img_med_l > 45.0)
+        is_dark_void = (med_l < 48.0) and (border_dark_frac < 0.65) and (img_med_l > 45.0)
         dark_pen = 0.20 if is_dark_void else 1.0
         score = b_score * dark_pen
         if score > best_score:
@@ -213,10 +236,16 @@ def _estimate_background_lab(
     u_l, c_l = np.unique(q_l, return_counts=True)
     l_map = {int(k): int(c) for k, c in zip(u_l, c_l)}
 
+    penalize_dark_bins = suppress_dark or (border_dark_frac < 0.65 and img_med_l > 45.0)
+
     def _l_bin_score(k_val: int) -> float:
-        s = float(l_map.get(k_val - 1, 0) + l_map.get(k_val, 0) + l_map.get(k_val + 1, 0))
-        if (k_val + 0.5) * bin_l < 40.0 and border_dark_frac < 0.65 and img_med_l > 45.0:
-            s *= 0.20
+        s = 0.0
+        for dk in (-1, 0, 1):
+            kk = k_val + dk
+            cnt = float(l_map.get(kk, 0))
+            if penalize_dark_bins and (kk + 0.5) * bin_l < 48.0:
+                cnt *= 0.15
+            s += cnt
         return s
 
     best_l = int(max(u_l, key=lambda kv: _l_bin_score(int(kv))))
@@ -228,6 +257,49 @@ def _estimate_background_lab(
     bg_a = float(np.median(bg_pix[:, 1]))
     bg_b = float(np.median(bg_pix[:, 2]))
     bg_l_med = float(np.median(bg_pix[:, 0]))
+    bg_chroma = float(np.hypot(bg_a - 128.0, bg_b - 128.0))
+
+    # Untuk foto flash pada permukaan netral dengan tepi gelap (vignetting radial),
+    # fit permukaan iluminasi kuadratik 2D pada piksel ber-chroma latar.
+    is_flash_neutral = (
+        suppress_dark
+        and bg_chroma < 10.0
+        and border_dark_frac > 0.25
+        and (img_p75_l - border_p25_l > 45.0)
+    )
+    if is_flash_neutral:
+        gy, gx = np.mgrid[0:h:6, 0:w:6]
+        gy, gx = gy.ravel(), gx.ravel()
+        gpix = lab[gy, gx]
+        ch_ok = (np.hypot(gpix[:, 1] - bg_a, gpix[:, 2] - bg_b) <= 6.5) & (gpix[:, 0] >= 65.0)
+        if int(np.sum(ch_ok)) >= 100:
+            fx = (gx[ch_ok].astype(np.float32) / float(w)) - 0.5
+            fy = (gy[ch_ok].astype(np.float32) / float(h)) - 0.5
+            fl = gpix[ch_ok, 0]
+            design_q = np.column_stack([np.ones_like(fx), fx, fy, fx * fx, fx * fy, fy * fy])
+            reg = np.diag([0.0, 2.0, 2.0, 12.0, 12.0, 12.0]).astype(np.float32)
+            coef_q = np.linalg.solve(design_q.T @ design_q + reg, design_q.T @ fl)
+            resid_q = np.abs(fl - design_q @ coef_q)
+            mad_q = float(np.median(resid_q)) * 1.4826 + 1e-5
+            keep_q = resid_q <= max(14.0, 2.5 * mad_q)
+            if int(np.sum(keep_q)) >= 80:
+                dk = design_q[keep_q]
+                coef_q = np.linalg.solve(dk.T @ dk + reg, dk.T @ fl[keep_q])
+            yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+            xn = (xx / float(w)) - 0.5
+            yn = (yy / float(h)) - 0.5
+            l_plane = (
+                coef_q[0]
+                + coef_q[1] * xn
+                + coef_q[2] * yn
+                + coef_q[3] * xn * xn
+                + coef_q[4] * xn * yn
+                + coef_q[5] * yn * yn
+            )
+            lo_clip = max(45.0, float(np.percentile(fl[keep_q], 10)) - 25.0)
+            hi_clip = min(240.0, float(np.percentile(fl[keep_q], 95)) + 15.0)
+            l_plane = np.clip(l_plane, lo_clip, hi_clip)
+            return l_plane, bg_a, bg_b, (gy[ch_ok][keep_q], gx[ch_ok][keep_q])
 
     # Fit bidang iluminasi linear 2-pass pada piksel latar yang tersebar di tepi
     in_x = xs[bg_inliers].astype(np.float32) / float(w)
@@ -261,20 +333,27 @@ def _segment_lab_distance(img_bgr: np.ndarray, cfg: dict[str, Any]) -> np.ndarra
     min_dist = max(1.0, float(cfg.get("min_lab_dist", 11.0)))
     offset = float(cfg.get("thresh_offset", 0.0))
 
-    # Redam bobot luminansi L secara adaptif bila latar memiliki kromatisitas kuat
-    # (mis. permukaan meja kayu) agar bayangan dan pantulan lampu pada latar tidak
-    # terbaca sebagai objek, sementara latar netral (HVS putih/kain hitam) tetap
-    # mempertahankan bobot L penuh.
-    if bool(cfg.get("auto_shadow_suppression", True)):
-        bg_chroma = float(np.hypot(bg_a - 128.0, bg_b - 128.0))
-        t_ch = float(np.clip((bg_chroma - 4.0) / 10.0, 0.0, 1.0))
-        w_l = w_l_base * (1.0 - 0.65 * t_ch)
-    else:
-        w_l = w_l_base
-
-    d_l = (lab[:, :, 0] - l_plane) * w_l
+    # Redam bobot luminansi L secara adaptif pada latar berkroma (mis. meja kayu)
+    # serta redam bayangan lembut akromatik pada permukaan terang netral (mis. meja marmer)
+    # agar bayangan tipis tidak menjembatani kontur antar-objek.
+    d_l_raw = lab[:, :, 0] - l_plane
     d_a = (lab[:, :, 1] - bg_a) * w_ab
     d_b = (lab[:, :, 2] - bg_b) * w_ab
+    if bool(cfg.get("auto_shadow_suppression", True)):
+        bg_chroma = float(np.hypot(bg_a - 128.0, bg_b - 128.0))
+        t_ch = float(np.clip((bg_chroma - 6.5) / 8.5, 0.0, 1.0))
+        w_l = w_l_base * (1.0 - 0.65 * t_ch)
+        d_ab_raw = np.hypot(lab[:, :, 1] - bg_a, lab[:, :, 2] - bg_b)
+        is_soft_shadow = (
+            (d_l_raw < 0.0)
+            & (l_plane > 85.0)
+            & (lab[:, :, 0] > np.maximum(64.0, l_plane * 0.46))
+            & (d_ab_raw < 6.0)
+        )
+        d_l = d_l_raw * np.where(is_soft_shadow, w_l * 0.55, w_l)
+    else:
+        d_l = d_l_raw * w_l_base
+
     dist = np.sqrt(d_l * d_l + d_a * d_a + d_b * d_b)
 
     bg_d = dist[by, bx]

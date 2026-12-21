@@ -10,7 +10,7 @@ from classifier import classify_all, LABELS, UNKNOWN
 
 OUTPUT_DIR = "output"
 VALID_EXTS = (".jpg", ".jpeg", ".png", ".bmp")
-COLORS = {"piring": (255, 160, 0), "mangkok": (0, 200, 255), "gelas": (255, 0, 200),
+COLORS = {"piring": (255, 160, 0), "tumbler": (220, 110, 255), "gelas": (255, 0, 200),
           "sendok": (0, 220, 0), "kardus": (0, 120, 255)}
 
 

@@ -2,7 +2,7 @@
   "testing/test_01.jpg": {
     "counts": {
       "piring": 1,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 0,
       "sendok": 0,
       "kardus": 0
@@ -12,7 +12,7 @@
   "testing/test_02.jpg": {
     "counts": {
       "piring": 1,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 0,
       "sendok": 0,
       "kardus": 0
@@ -22,27 +22,27 @@
   "testing/test_03.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 1,
+      "tumbler": 1,
       "gelas": 0,
       "sendok": 0,
       "kardus": 0
     },
-    "condition": "mangkok, tampak miring dari atas, meja kayu, bayangan tipis (asal: mangkok_4.jpeg)"
+    "condition": "tumbler ungu muda tutup hitam, berdiri tampak miring dari atas, pegangan ke kanan, meja marmer putih, garis lis dinding di latar atas, bayangan ke kanan (asal: tumbler_4.jpeg)"
   },
   "testing/test_04.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 1,
+      "tumbler": 1,
       "gelas": 0,
       "sendok": 0,
       "kardus": 0
     },
-    "condition": "mangkok, tampak samping-atas, meja kayu, bayangan tangan di bawah objek (asal: mangkok_5.jpeg)"
+    "condition": "tumbler ungu muda tutup hitam, berdiri tampak miring dari atas, pegangan ke kiri, meja marmer putih, latar ubin lantai di atas, bayangan ke kanan (asal: tumbler_5.jpeg)"
   },
   "testing/test_05.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 0,
       "kardus": 0
@@ -52,7 +52,7 @@
   "testing/test_06.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 0,
       "kardus": 0
@@ -62,7 +62,7 @@
   "testing/test_07.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 0,
       "sendok": 1,
       "kardus": 0
@@ -72,7 +72,7 @@
   "testing/test_08.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 0,
       "sendok": 1,
       "kardus": 0
@@ -82,7 +82,7 @@
   "testing/test_09.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 0,
       "sendok": 0,
       "kardus": 1
@@ -92,7 +92,7 @@
   "testing/test_10.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 0,
       "sendok": 0,
       "kardus": 1
@@ -102,211 +102,271 @@
   "testing/test_11.jpg": {
     "counts": {
       "piring": 1,
-      "mangkok": 1,
+      "tumbler": 1,
       "gelas": 1,
       "sendok": 1,
       "kardus": 1
     },
-    "condition": "5 kelas campur, tampak atas, terang, kardus abu-abu (sepatu), rotasi tegak (asal: A_1.jpeg)"
+    "condition": "5 kelas campur (meja marmer), tampak atas, redup/flash, piring biru, tumbler rebah, gelas abu gelap, garpu (dianotasi sendok), kardus keyboard hitam-oranye, objek terpisah jelas (asal: A_1.jpeg)"
   },
   "testing/test_12.jpg": {
     "counts": {
       "piring": 1,
-      "mangkok": 1,
+      "tumbler": 1,
       "gelas": 1,
       "sendok": 1,
       "kardus": 1
     },
-    "condition": "5 kelas campur, tampak atas, bayangan tipis, sendok miring (asal: A_2.jpeg)"
+    "condition": "5 kelas campur (meja marmer), tampak miring dari atas, redup/flash, tumbler rebah horizontal, garpu (dianotasi sendok), latar dinding gelap di atas (asal: A_2.jpeg)"
   },
   "testing/test_13.jpg": {
     "counts": {
       "piring": 1,
-      "mangkok": 1,
+      "tumbler": 1,
       "gelas": 1,
       "sendok": 1,
       "kardus": 1
     },
-    "condition": "5 kelas campur, redup, objek relatif kecil, kardus menyentuh tepi atas (asal: A_3.jpeg)"
+    "condition": "5 kelas campur (meja marmer), tampak miring dari atas, redup/flash, tumbler berdiri (tutup hitam dekat latar dinding gelap), garpu (dianotasi sendok) (asal: A_3.jpeg)"
   },
   "testing/test_14.jpg": {
     "counts": {
-      "piring": 1,
-      "mangkok": 1,
-      "gelas": 1,
-      "sendok": 1,
-      "kardus": 1
-    },
-    "condition": "5 kelas campur, tampak atas, bayangan, kardus menyentuh tepi atas, sendok diagonal (asal: A_4.jpeg)"
-  },
-  "testing/test_15.jpg": {
-    "counts": {
-      "piring": 1,
-      "mangkok": 1,
-      "gelas": 1,
-      "sendok": 1,
-      "kardus": 1
-    },
-    "condition": "5 kelas campur, kardus miring/vertikal, gelas dekat kardus (berpotensi menempel) (asal: A_5.jpeg)"
-  },
-  "testing/test_16.jpg": {
-    "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 2,
       "kardus": 0
     },
     "condition": "gelas+2 sendok, tampak depan-miring, terang, objek di tengah frame (asal: B_1.jpeg)"
   },
-  "testing/test_17.jpg": {
+  "testing/test_15.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 2,
       "kardus": 0
     },
     "condition": "gelas+2 sendok, tampak miring, redup, jarak jauh, latar meja+lantai (asal: B_2.jpeg)"
   },
-  "testing/test_18.jpg": {
+  "testing/test_16.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 2,
       "kardus": 0
     },
     "condition": "gelas+2 sendok, jarak jauh, bayangan tajam, sendok dekat gelas (asal: B_3.jpeg)"
   },
-  "testing/test_19.jpg": {
+  "testing/test_17.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 2,
       "kardus": 0
     },
     "condition": "gelas+2 sendok, tampak atas, bayangan besar, rotasi sendok berbeda (asal: B_4.jpeg)"
   },
-  "testing/test_20.jpg": {
+  "testing/test_18.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 2,
       "kardus": 0
     },
     "condition": "gelas+2 sendok, tampak atas, jarak dekat (skala besar), pantulan logam kuat (asal: B_5.jpeg)"
   },
-  "testing/test_21.jpg": {
+  "testing/test_19.jpg": {
     "counts": {
-      "piring": 2,
-      "mangkok": 1,
+      "piring": 1,
+      "tumbler": 1,
       "gelas": 0,
       "sendok": 0,
+      "kardus": 1
+    },
+    "condition": "piring biru+tumbler berdiri+kardus keyboard (meja marmer), tampak miring, redup/flash, tutup tumbler gelap menyatu dengan latar dinding (asal: C_1.jpeg)"
+  },
+  "testing/test_20.jpg": {
+    "counts": {
+      "piring": 0,
+      "tumbler": 1,
+      "gelas": 1,
+      "sendok": 1,
       "kardus": 0
     },
-    "condition": "2 piring (1 bermotif daun) + mangkok, tampak miring, terang, jarak dekat (asal: C_1.jpeg)"
+    "condition": "tumbler berdiri+gelas abu gelap+garpu (dianotasi sendok), meja marmer, tampak atas-miring, bayangan panjang tumbler ke bawah (asal: C_2.jpeg)"
+  },
+  "testing/test_21.jpg": {
+    "counts": {
+      "piring": 0,
+      "tumbler": 1,
+      "gelas": 1,
+      "sendok": 1,
+      "kardus": 0
+    },
+    "condition": "tumbler berdiri+gelas abu gelap+garpu (dianotasi sendok), meja marmer, tampak atas, bayangan panjang tumbler mendekati garpu (asal: C_3.jpeg)"
   },
   "testing/test_22.jpg": {
     "counts": {
-      "piring": 2,
-      "mangkok": 1,
-      "gelas": 0,
-      "sendok": 0,
+      "piring": 0,
+      "tumbler": 1,
+      "gelas": 1,
+      "sendok": 1,
       "kardus": 0
     },
-    "condition": "2 piring (1 bermotif) + mangkok, jarak sangat dekat, mangkok dekat piring (asal: C_2.jpeg)"
+    "condition": "tumbler berdiri+gelas abu gelap+garpu (dianotasi sendok), meja marmer, tampak atas, bayangan tumbler tegas ke arah garpu (asal: C_4.jpeg)"
   },
   "testing/test_23.jpg": {
     "counts": {
-      "piring": 2,
-      "mangkok": 1,
-      "gelas": 0,
-      "sendok": 0,
+      "piring": 1,
+      "tumbler": 1,
+      "gelas": 1,
+      "sendok": 1,
       "kardus": 0
     },
-    "condition": "2 piring (1 bermotif) + mangkok, mangkok dekat piring, piring menyentuh tepi frame (asal: C_3.jpeg)"
+    "condition": "piring biru+tumbler berdiri+gelas abu gelap+garpu (dianotasi sendok), meja marmer, tampak atas-miring, bayangan panjang tumbler, sedikit jari kaki di pojok kanan bawah (asal: C_5.jpeg)"
   },
   "testing/test_24.jpg": {
     "counts": {
-      "piring": 2,
-      "mangkok": 1,
-      "gelas": 0,
-      "sendok": 0,
-      "kardus": 0
-    },
-    "condition": "2 piring (1 bermotif) + mangkok, tampak atas, bayangan tegas, terang (asal: C_4.jpeg)"
-  },
-  "testing/test_25.jpg": {
-    "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 1,
       "kardus": 1
     },
     "condition": "gelas+sendok+kardus abu-abu, redup, tampak miring, gelas menempel kardus (asal: D_1.jpeg)"
   },
-  "testing/test_26.jpg": {
+  "testing/test_25.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 1,
       "kardus": 1
     },
     "condition": "gelas+sendok+kardus, redup, kardus diputar miring, gelas rebah (asal: D_2.jpeg)"
   },
-  "testing/test_27.jpg": {
+  "testing/test_26.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 1,
       "kardus": 1
     },
     "condition": "gelas+sendok+kardus, redup, gelas menempel kardus (asal: D_3.jpeg)"
   },
-  "testing/test_28.jpg": {
+  "testing/test_27.jpg": {
     "counts": {
       "piring": 0,
-      "mangkok": 0,
+      "tumbler": 0,
       "gelas": 1,
       "sendok": 1,
       "kardus": 1
     },
     "condition": "gelas+sendok+kardus, tampak atas, terang, kardus miring, gelas dekat kardus (asal: D_4.jpeg)"
   },
+  "testing/test_28.jpg": {
+    "counts": {
+      "piring": 1,
+      "tumbler": 0,
+      "gelas": 0,
+      "sendok": 1,
+      "kardus": 1
+    },
+    "condition": "piring biru+garpu (dianotasi sendok)+kardus keyboard (meja marmer), tampak atas, terang, piring dekat tepi kanan frame (asal: E_1.jpeg)"
+  },
   "testing/test_29.jpg": {
     "counts": {
       "piring": 1,
-      "mangkok": 2,
+      "tumbler": 0,
       "gelas": 0,
-      "sendok": 1,
-      "kardus": 0
+      "sendok": 0,
+      "kardus": 1
     },
-    "condition": "piring+2 mangkok (biru, putih)+sendok, jarak dekat, bayangan, mangkok putih agak dekat piring (asal: E_1.jpeg)"
+    "condition": "piring biru+kardus keyboard (meja marmer), tampak atas, terang, sedikit kaki dan latar lantai terlihat di tepi kiri bawah (asal: E_2.jpeg)"
   },
   "testing/test_30.jpg": {
     "counts": {
       "piring": 1,
-      "mangkok": 2,
+      "tumbler": 0,
       "gelas": 0,
-      "sendok": 1,
-      "kardus": 0
+      "sendok": 0,
+      "kardus": 1
     },
-    "condition": "piring+2 mangkok (biru, putih)+sendok, tampak atas, bayangan diagonal tegas, mangkok putih mirip piring (asal: E_2.jpeg)"
+    "condition": "piring biru+kardus keyboard (meja marmer), tampak atas, terang, bayangan tegas di bawah kardus (asal: E_3.jpeg)"
   },
   "testing/test_31.jpg": {
     "counts": {
       "piring": 1,
-      "mangkok": 2,
+      "tumbler": 0,
       "gelas": 0,
+      "sendok": 0,
+      "kardus": 1
+    },
+    "condition": "piring biru+kardus keyboard (meja marmer), tampak atas-miring, terang, latar ubin lantai di tepi atas dan sedikit kaki di pojok kanan bawah (asal: E_4.jpeg)"
+  },
+  "testing/test_32.jpg": {
+    "counts": {
+      "piring": 0,
+      "tumbler": 0,
+      "gelas": 1,
+      "sendok": 1,
+      "kardus": 1
+    },
+    "condition": "gelas abu gelap+garpu (dianotasi sendok)+kardus keyboard (meja marmer), tampak miring, terang, kardus diagonal (asal: F_1.jpeg)"
+  },
+  "testing/test_33.jpg": {
+    "counts": {
+      "piring": 0,
+      "tumbler": 0,
+      "gelas": 1,
+      "sendok": 1,
+      "kardus": 1
+    },
+    "condition": "gelas abu gelap+garpu (dianotasi sendok)+kardus keyboard (meja marmer), tampak atas, terang, objek berjajar rapi, bayangan tegas di sekitar garpu dan kardus (asal: F_2.jpeg)"
+  },
+  "testing/test_34.jpg": {
+    "counts": {
+      "piring": 0,
+      "tumbler": 0,
+      "gelas": 1,
+      "sendok": 1,
+      "kardus": 1
+    },
+    "condition": "gelas abu gelap+garpu (dianotasi sendok)+kardus keyboard (meja marmer), tampak atas-miring, terang, bayangan gelas dekat kardus, ujung garpu dekat tepi kanan frame (asal: F_3.jpeg)"
+  },
+  "testing/test_35.jpg": {
+    "counts": {
+      "piring": 1,
+      "tumbler": 0,
+      "gelas": 1,
       "sendok": 1,
       "kardus": 0
     },
-    "condition": "piring+2 mangkok (putih, biru)+sendok, tampak miring, jarak sedang (asal: E_3.jpeg)"
+    "condition": "piring biru+gelas abu gelap+garpu (dianotasi sendok), meja marmer, tampak miring, terang, bayangan gelas dan piring tegas (asal: G_1.jpeg)"
+  },
+  "testing/test_36.jpg": {
+    "counts": {
+      "piring": 1,
+      "tumbler": 0,
+      "gelas": 1,
+      "sendok": 1,
+      "kardus": 0
+    },
+    "condition": "piring biru+gelas abu gelap+garpu (dianotasi sendok), meja marmer, tampak atas-miring, bayangan gelas jatuh ke tepi piring, sedikit jari kaki di pojok kanan bawah (asal: G_2.jpeg)"
+  },
+  "testing/test_37.jpg": {
+    "counts": {
+      "piring": 1,
+      "tumbler": 0,
+      "gelas": 1,
+      "sendok": 1,
+      "kardus": 0
+    },
+    "condition": "piring biru+gelas abu gelap+garpu (dianotasi sendok), meja marmer, tampak miring, terang, bayangan gelas menyentuh tepi piring (asal: G_3.jpeg)"
   }
 }
