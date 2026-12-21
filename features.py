@@ -103,27 +103,18 @@ def _color_moments_on_mask(
     return mean_t, std_t
 
 
-def extract_features(
-    img_source: str | os.PathLike[str] | np.ndarray,
-    return_stages: bool = False,
+def extract_features_from_mask(
+    mask_biner: np.ndarray,
+    orig_bgr: np.ndarray,
     config: dict[str, Any] | None = None,
-) -> list[dict[str, Any]] | tuple[list[dict[str, Any]], dict[str, np.ndarray]]:
-    """Ekstraksi kontur dan deskriptor geometri, morfologi, Hu Moments, dan Color Moments.
-
-    Menerima path citra (`str`) atau citra BGR/grayscale (`np.ndarray`).
-    Mengembalikan `list[dict]` terurut kiri->kanan lalu atas->bawah berdasarkan `bbox`,
-    atau `(features_list, stages)` bila `return_stages=True`.
-    """
+) -> list[dict[str, Any]]:
+    """Ekstraksi kontur dan deskriptor langsung dari mask biner dan citra BGR."""
     cfg = get_default_config()
     if config:
         for key, value in config.items():
             if value is not None:
                 cfg[key] = value
 
-    img_in = _load_image_source(img_source)
-    mask_biner, stages = preprocess_image(img_in, config=cfg)
-
-    orig_bgr = stages["original"]
     h_img, w_img = mask_biner.shape[:2]
     total_pixels = float(h_img * w_img) if (h_img > 0 and w_img > 0) else 1.0
 
@@ -142,7 +133,7 @@ def extract_features(
     )
 
     if not contours or hierarchy is None:
-        return ([], stages) if return_stages else []
+        return []
 
     hier = hierarchy[0]
     hsv_img = cv2.cvtColor(orig_bgr, cv2.COLOR_BGR2HSV)
@@ -252,6 +243,29 @@ def extract_features(
 
     # Urutkan kiri -> kanan (bbox x), lalu atas -> bawah (bbox y)
     features_list.sort(key=lambda item: (item["bbox"][0], item["bbox"][1]))
+    return features_list
+
+
+def extract_features(
+    img_source: str | os.PathLike[str] | np.ndarray,
+    return_stages: bool = False,
+    config: dict[str, Any] | None = None,
+) -> list[dict[str, Any]] | tuple[list[dict[str, Any]], dict[str, np.ndarray]]:
+    """Ekstraksi kontur dan deskriptor geometri, morfologi, Hu Moments, dan Color Moments.
+
+    Menerima path citra (`str`) atau citra BGR/grayscale (`np.ndarray`).
+    Mengembalikan `list[dict]` terurut kiri->kanan lalu atas->bawah berdasarkan `bbox`,
+    atau `(features_list, stages)` bila `return_stages=True`.
+    """
+    cfg = get_default_config()
+    if config:
+        for key, value in config.items():
+            if value is not None:
+                cfg[key] = value
+
+    img_in = _load_image_source(img_source)
+    mask_biner, stages = preprocess_image(img_in, config=cfg)
+    features_list = extract_features_from_mask(mask_biner, stages["original"], config=cfg)
 
     if return_stages:
         return features_list, stages

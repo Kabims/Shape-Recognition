@@ -51,15 +51,16 @@ TUMBLER_VAL_MIN = 42.0
 BULAT_ASPECT_MAX = 2.2
 BULAT_CIRC_MIN = 0.50
 BULAT_SOLIDITY_MIN = 0.85
-BULAT_ECCENTRICITY_MAX = 0.87
+BULAT_ECCENTRICITY_MAX = 0.90  # mencakup piring miring pada kalibrasi (cal_piring_03: 0.884)
 BULAT_VAL_MIN = 28.0
 
 SINGLE_OBJ_AR_MIN = 0.35
 PIRING_SINGLE_SAT_MAX = 85.0
 PIRING_SINGLE_SOL_MIN = 0.99
 PIRING_MULTI_AR_MIN = 0.080
-PIRING_MULTI_CIRC_MIN = 0.75
+PIRING_MULTI_CIRC_MIN = 0.65   # selaras dengan kalibrasi (min 0.718) & toleransi gerigi bayangan
 PIRING_MULTI_SOL_MIN = 0.97
+PIRING_MULTI_EXTENT_MIN = 0.72 # elips/lingkaran piring memiliki extent mendekati pi/4 (~0.785)
 PIRING_MULTI_VAL_MIN = 80.0
 
 GELAS_MULTI_AR_MIN = 0.011
@@ -150,7 +151,7 @@ def _kenali(f: dict) -> str:
         and (sol >= BULAT_SOLIDITY_MIN or (sol >= 0.72 and circ >= 0.60))
     )
     if is_compact_round:
-        if ar >= SINGLE_OBJ_AR_MIN:
+        if ar >= SINGLE_OBJ_AR_MIN and lab_b < KARDUS_LAB_B_MIN:
             if sol >= PIRING_SINGLE_SOL_MIN and sat <= PIRING_SINGLE_SAT_MAX:
                 return "piring"
             return "gelas"
@@ -158,6 +159,7 @@ def _kenali(f: dict) -> str:
             ar >= PIRING_MULTI_AR_MIN
             and circ >= PIRING_MULTI_CIRC_MIN
             and sol >= PIRING_MULTI_SOL_MIN
+            and f["extent"] >= PIRING_MULTI_EXTENT_MIN
             and val >= PIRING_MULTI_VAL_MIN
         ):
             return "piring"
