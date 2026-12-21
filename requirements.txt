@@ -1,5 +1,5 @@
 opencv-python
 numpy
 scikit-image
-streamlit
+streamlit>=1.67
 pandas
