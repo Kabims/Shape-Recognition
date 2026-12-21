@@ -41,3 +41,31 @@ Dataset: 46 foto asli, sudah di-crop manual. 15 kalibrasi (`dataset/calibration/
 - Piring bermotif daun (test_24, C_*): kontur piring pecah karena motif cokelat menyerupai warna meja (kondisi 7).
 - Objek pada foto jarak jauh (B_*, area_ratio sendok di bawah 0,03) berukuran kecil dan mudah terbuang oleh filter area.
 - Overlay pipeline sampel: `output/test_11_pipeline.png` (segmentasi 5 objek tepat) dan `output/test_24_pipeline.png` (piring bermotif pecah).
+
+## Hasil evaluasi ke-2 (21 Des 2026, commit 640fec4: aturan kardus ditambahkan)
+
+`classifier.py` sekarang memuat aturan 5 kelas (sendok, kardus, lalu piring/mangkok/gelas lewat saturasi dan nilai HSV).
+
+- Akurasi per citra: **5/31 (16,1%)**. Precision objek 58,0%, recall 54,7%.
+- Per kelas (TP / FP / FN): piring 11/8/7, mangkok 2/3/15, gelas 10/10/6, sendok 22/13/2, kardus 2/0/9.
+- Citra yang benar: test_01, 02, 05, 07, 08 (semua objek tunggal).
+
+### Penyebab kegagalan (dari fitur objek)
+1. **Mangkok vs gelas tertukar.** Pemisahnya hanya `hsv_v >= 196`, tetapi kecerahan bergantung pencahayaan. test_03 (mangkok, V=195) menjadi gelas. test_06 (gelas, V=209) menjadi mangkok. Warna dan geometri keduanya hampir sama.
+2. **Mangkok putih dibaca piring.** Saturasi rendah memicu aturan piring. test_29: piring terhitung 3, mangkok 0.
+3. **Piring bermotif daun tidak dikenali.** Kontur pecah (solidity 0,79 sampai 0,90), jadi gagal aturan cembung (`solidity >= 0,93`). Terjadi di test_21 dan test_24.
+4. **Kardus abu-abu (sepatu) dan kardus di lantai keramik tidak dikenali.** Aturan kardus dikalibrasi pada kardus putih utuh (`solidity >= 0,93`, `extent >= 0,85`). Kardus uji punya solidity 0,88 sampai 0,92 dan extent 0,73 sampai 0,83 karena tersegmentasi bersama bayangan atau lantai.
+5. **False positive sendok (13).** Serpihan kontur kecil (bayangan, tekstur kayu, garis ubin) berbentuk ramping lolos aturan sendok karena tidak ada batas area minimum. 28 objek berlabel sendok berarea_ratio di bawah 0,02.
+
+### Simulasi (tanpa mengubah kode, hanya menyaring objek terdeteksi berdasarkan `area_ratio`)
+| area_ratio minimum | Citra benar | Total false positive |
+| --- | --- | --- |
+| 0 (sekarang) | 5/31 | 34 |
+| 0,01 | 7/31 | 18 |
+| 0,03 | 6/31 | 9 |
+
+Batas area minimum menurunkan false positive hampir setengahnya, tetapi akurasi per citra tetap rendah karena penyebab 1 sampai 4.
+
+### Catatan lain
+- `area_ratio` pada 10 foto objek tunggal tidak sebanding dengan foto multi-objek, karena foto tunggal di-crop ketat (objek mengisi 0,4 sampai 0,8 frame).
+- Format output `main.py`: `piring=0; mangkok=0; ...` (tanpa kurung siku). Rencana tugas menulis `[kelas]=...` pada spesifikasi. Perlu disepakati.
